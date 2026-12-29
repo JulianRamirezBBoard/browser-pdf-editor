@@ -131,4 +131,41 @@ describe('TextBoxItem', () => {
     fireEvent.pointerMove(window, { clientX: 99, clientY: 99 })
     expect(props.onCommitRect).toHaveBeenCalledTimes(1)
   })
+
+  describe('resize handle', () => {
+    // The handle is aria-hidden and has no text, so find it by its resize cursor.
+    const getHandle = () =>
+      screen
+        .getByRole('group', { name: 'Text box 1' })
+        .querySelector('[style*="nwse-resize"]') as HTMLElement
+
+    const dragHandle = (dx: number, dy: number) => {
+      fireEvent.pointerDown(getHandle(), { clientX: 0, clientY: 0 })
+      fireEvent.pointerMove(window, { clientX: dx, clientY: dy })
+      fireEvent.pointerUp(window, { clientX: dx, clientY: dy })
+    }
+
+    it('renders as an 18px square', () => {
+      renderItem()
+      expect(getHandle()).toHaveStyle({ width: '18px', height: '18px' })
+    })
+
+    it('resizes the box when dragged, keeping the top-left corner fixed', () => {
+      const props = renderItem()
+
+      dragHandle(30, 15)
+
+      // 30px and 15px at scale 1.5 are 20pt and 10pt. The top edge stays at 730pt.
+      expect(props.onCommitRect).toHaveBeenCalledTimes(1)
+      expect(props.onCommitRect).toHaveBeenCalledWith('tb', 50, 690, 170, 40)
+    })
+
+    it('stops at the minimum size when dragged far inward', () => {
+      const props = renderItem()
+
+      dragHandle(-1000, -1000)
+
+      expect(props.onCommitRect).toHaveBeenCalledWith('tb', 50, 720, 10, 10)
+    })
+  })
 })
