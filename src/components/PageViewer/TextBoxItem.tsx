@@ -7,7 +7,7 @@ const RESIZE_PT = 8
 const MIN_SIZE_PT = 10
 const MIN_FONT_SIZE_PT = 4
 const MAX_FONT_SIZE_PT = 200
-const HANDLE_PX = 12
+const HANDLE_PX = 18
 
 interface TextBoxItemProps {
   index: number
